@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jeu d'histoire - LFLE2006 Project</title>
+    <link rel="stylesheet" href="assets/style.css"> </head>
+<body>
+
+    <div id="game-container">
+        <h1>Cinema Broadcast Vietnam: Le Défi</h1>
+        
+        <div id="scene-image">
+            <img id="display-img" src="assets/welcome.jpg" alt="Cinema Stage" style="width:100%; max-width:600px;">
+        </div>
+
+        <div id="story-text">
+            Chào mừng bạn đến với Cinema Broadcast Vietnam! Bạn đã sẵn sàng bắt đầu kỳ thực tập của mình chưa?
+        </div>
+
+        <div id="choices">
+            <button onclick="nextScene('stage1')">Bắt đầu ngay!</button>
+        </div>
+    </div>
+
+    <script src="scripts/game.js"></script> </body>
+</html>
