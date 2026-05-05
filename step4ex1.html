@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Étape 4: Senior Evaluation - Field Training</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        body { background-color: #2c3e50; font-family: 'Press Start 2P', cursive; color: white; margin: 0; padding: 20px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; min-height: 100vh; overflow-x: hidden; }
+        
+        /* 1. MÀN INTRO BÀI TẬP */
+        #eval-intro { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 90vh; text-align: center; max-width: 800px; }
+        .instruction-card { background: #fff; color: #333; padding: 30px; border: 8px solid #f1c40f; line-height: 1.8; font-size: 10px; margin-bottom: 30px; }
+
+        /* 2. HEADER TIẾN TRÌNH */
+        #mentor-header { display: none; width: 100%; max-width: 900px; background: #34495e; padding: 20px; border: 4px solid #f1c40f; margin-bottom: 20px; justify-content: space-between; align-items: center; position: sticky; top: 10px; z-index: 10; }
+        #confidence-container { width: 50%; height: 25px; background: #000; border: 2px solid #fff; position: relative; }
+        #confidence-bar { width: 100%; height: 100%; background: #2ecc71; transition: 0.5s; }
+        #hp-text { position: absolute; width: 100%; text-align: center; font-size: 8px; top: 8px; color: white; text-shadow: 1px 1px #000; }
+
+        /* 3. KHU VỰC CÂU HỎI */
+        #game-area { display: none; width: 100%; max-width: 900px; margin-top: 20px; }
+        .trainee-box { background: #fff; color: #333; padding: 25px; border: 6px solid #3498db; position: relative; font-size: 11px; line-height: 1.8; margin-bottom: 30px; }
+        .trainee-box::before { content: "JUNIOR IS ASKING:"; position: absolute; top: -20px; left: 0; background: #3498db; color: #fff; padding: 5px 10px; font-size: 8px; }
+
+        .options-list { display: grid; grid-template-columns: 1fr; gap: 15px; }
+        .option-btn { background: #16213e; color: #fff; border: 4px solid #fff; padding: 18px; font-family: 'Press Start 2P'; font-size: 9px; cursor: pointer; text-align: left; line-height: 1.4; }
+        .option-btn:hover { background: #f1c40f; color: #000; }
+
+        #final-popup { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #2ecc71; flex-direction: column; align-items: center; justify-content: center; z-index: 100; text-align: center; }
+        .start-btn { background: #f1c40f; color: #000; padding: 20px 40px; font-family: 'Press Start 2P'; border: none; cursor: pointer; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+    <!-- MÀN INTRO -->
+    <div id="eval-intro">
+        <h1 style="color:#f1c40f; font-size: 18px; margin-bottom: 30px;">FINAL EVALUATION DETAILS</h1>
+        <div class="instruction-card">
+            <p>Welcome, Senior Mentor. Your mission is to supervise Junior on the field.</p>
+            <p style="color: #e74c3c; font-weight: bold;">[!] WARNING:</p>
+            <ul style="text-align: left; margin-top: 10px;">
+                <li>There are 15 technical challenges to solve.</li>
+                <li>Every wrong advice costs 20% of Junior's confidence.</li>
+                <li>If confidence hits 0%, you fail the certification.</li>
+            </ul>
+        </div>
+        <button class="start-btn" onclick="beginEval()">I UNDERSTAND, LET'S GO</button>
+    </div>
+
+    <!-- HEADER STATUS -->
+    <div id="mentor-header">
+        <div style="font-size: 9px;">MENTOR: <span id="m-name" style="color:#f1c40f;"></span></div>
+        <div style="font-size: 8px; width: 50%;">
+            JUNIOR'S CONFIDENCE:
+            <div id="confidence-container">
+                <div id="confidence-bar"></div>
+                <div id="hp-text"><span id="conf-val">100</span>%</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- GAMEPLAY AREA -->
+    <div id="game-area">
+        <div id="question-container">
+            <div class="trainee-box" id="q-text">Loading...</div>
+            <div class="options-list" id="options-area"></div>
+        </div>
+    </div>
+
+    <!-- SUCCESS POPUP -->
+    <div id="final-popup">
+        <h1 style="font-size: 24px;">CERTIFICATION GRANTED</h1>
+        <p id="final-msg" style="line-height: 2; margin: 30px; font-size: 11px;"></p>
+        <button class="start-btn" style="background:#000; color:#fff;" onclick="location.href='index.html'">CLOSE CAREER LOG</button>
+    </div>
+
+    <script>
+        const userName = localStorage.getItem('senior_name') || "Senior";
+        document.getElementById('m-name').innerText = userName.toUpperCase();
+
+        const questions = [
+            // PHASE 1: TEAM & ROLES
+            { q: "Who should I ask for a specific lens filter?", options: ["The Gaffer", "The First Assistant Camera", "The Digital Imaging Technician"], correct: 1 },
+            { q: "The Director wants to see the monitor with a specific Look-Up Table applied. Who handles this?", options: ["Camera Operator", "Gaffer", "Digital Imaging Technician"], correct: 2 },
+            { q: "The lighting is too harsh on the actor's face. Who do I tell?", options: ["The Gaffer", "First Assistant Camera", "Digital Imaging Technician"], correct: 0 },
+            { q: "Who is responsible for the overall focus during a moving shot?", options: ["Director", "First Assistant Camera", "Gaffer"], correct: 1 },
+            { q: "Who manages the power distribution for all the studio lights?", options: ["Digital Imaging Technician", "Gaffer", "Camera Assistant"], correct: 1 },
+            
+            // PHASE 2: WORKFLOW
+            { q: "What is the first thing I do with the motor after taking it out of the box?", options: ["Power it on", "Pair it", "Mount it onto the rod"], correct: 2 },
+            { q: "The cables are connected. What's the next step before pairing?", options: ["Calibrate the lens", "Power on the hand unit", "Adjust focus limits"], correct: 1 },
+            { q: "The motor is powered but not talking to the Hand Unit. What action is needed?", options: ["Calibrate", "Pair the devices", "Mount again"], correct: 1 },
+            { q: "We swapped a 35mm lens for an 85mm. What MUST I do?", options: ["Adjust torque", "Reconnect cables", "Calibrate the lens profile"], correct: 2 },
+            { q: "The focus pull feels loose in the range. Which setting do I change?", options: ["Pairing", "Adjust the focus limits", "Calibration"], correct: 1 },
+
+            // PHASE 3: TROUBLESHOOTING
+            { q: "The LiDAR isn't focusing correctly. What should I check?", options: ["Sensor plane position", "Battery level", "Lens brand"], correct: 0 },
+            { q: "The motor makes a loud noise and stops. What is the likely problem?", options: ["Wrong channel", "Gear engagement is too tight", "Empty battery"], correct: 1 },
+            { q: "There are many wireless systems nearby and the signal is dropping. Action?", options: ["Increase torque", "Change the wireless channel", "Update firmware"], correct: 1 },
+            { q: "The motor cannot turn this heavy vintage lens. What is the solution?", options: ["Increase the Motor Torque", "Recalibrate the lens", "Check the sensor plane"], correct: 0 },
+            { q: "The Hand Unit shows 'Signal Lost' but we are close to the camera. Check what?", options: ["Cable connection", "Firmware version", "Wireless interference or antenna"], correct: 2 }
+        ];
+
+        let currentQ = 0;
+        let confidence = 100;
+
+        function beginEval() {
+            document.getElementById('eval-intro').style.display = 'none';
+            document.getElementById('mentor-header').style.display = 'flex';
+            document.getElementById('game-area').style.display = 'block';
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const data = questions[currentQ];
+            document.getElementById('q-text').innerText = `"${data.q}"`;
+            const area = document.getElementById('options-area');
+            area.innerHTML = "";
+            
+            data.options.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = "option-btn";
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(i);
+                area.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(idx) {
+            if(idx === questions[currentQ].correct) {
+                currentQ++;
+                if(currentQ < questions.length) {
+                    loadQuestion();
+                } else {
+                    showWin();
+                }
+            } else {
+                confidence -= 20;
+                document.getElementById('conf-val').innerText = confidence;
+                document.getElementById('confidence-bar').style.width = confidence + "%";
+                
+                if(confidence <= 0) {
+                    alert("Junior has resigned! Start your mentoring again.");
+                    location.reload();
+                } else {
+                    alert(`Incorrect advice! Confidence dropped to ${confidence}%.`);
+                }
+            }
+        }
+
+        function showWin() {
+            document.getElementById('game-area').style.display = 'none';
+            document.getElementById('mentor-header').style.display = 'none';
+            document.getElementById('final-popup').style.display = 'flex';
+            document.getElementById('final-msg').innerText = `Mentor ${userName}, Junior is now a professional. You are officially a Senior Technician!`;
+            localStorage.setItem('lfle2006_progress', 1); 
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Étape 2: Exercise 4 - Virtual Assistant</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        body { background-color: #34495e; font-family: 'Press Start 2P', cursive; color: white; margin: 0; overflow: hidden; }
+        
+        /* 1. MÀN THE NEXT DAY */
+        #transition-scene { 
+            display: flex; height: 100vh; width: 100vw; background: black; 
+            align-items: center; justify-content: center; position: fixed; z-index: 200; 
+        }
+        .typewriter h1 { overflow: hidden; border-right: .15em solid orange; white-space: nowrap; margin: 0 auto; letter-spacing: .15em; animation: typing 2s steps(20, end), blink-caret .75s step-end infinite; font-size: 24px; color: #f1c40f; }
+
+        /* 2. MÀN GIỚI THIỆU CỦA DOP */
+        #dop-intro-scene { display: none; height: 100vh; width: 100vw; position: fixed; z-index: 150; }
+        #dop-img { width: 35%; background: #fff url('assets/dop-pixel.png') no-repeat bottom center; background-size: contain; border-right: 5px solid #e74c3c; }
+        #dop-speech { width: 65%; padding: 50px; display: flex; flex-direction: column; justify-content: center; background: rgba(0,0,0,0.9); }
+
+        /* 3. MÀN CHƠI CHÍNH (Chat Simulation) */
+        #game-scene { display: none; height: 100vh; width: 100vw; flex-direction: column; padding: 30px; box-sizing: border-box; background: #2c3e50; }
+        #progress-container { width: 100%; height: 20px; background: #1a1a2e; border: 3px solid #fff; margin-bottom: 30px; }
+        #progress-bar { width: 0%; height: 100%; background: #2ecc71; transition: 0.5s; }
+
+        #chat-container { flex: 1; display: flex; flex-direction: column; gap: 20px; max-width: 900px; margin: 0 auto; width: 100%; }
+        .dop-message { background: #e74c3c; color: white; padding: 25px; border-radius: 0 20px 20px 20px; font-size: 14px; line-height: 1.6; align-self: flex-start; border: 4px solid #c0392b; position: relative; width: 80%; }
+        .dop-message::before { content: "DOP"; position: absolute; top: -25px; left: 0; font-size: 10px; color: #f1c40f; }
+
+        #options-container { display: flex; flex-direction: column; gap: 15px; margin-top: 40px; }
+        .option-btn { background: #ffffff; color: #333; border: 4px solid #bdc3c7; padding: 20px; font-family: 'Press Start 2P'; font-size: 12px; cursor: pointer; text-align: left; transition: 0.2s; }
+        .option-btn:hover { background: #f1c40f; border-color: #d35400; transform: translateX(10px); }
+
+        /* 4. MÀN CHÚC MỪNG (Director) */
+        #win-scene { display: none; height: 100vh; width: 100vw; position: fixed; z-index: 300; }
+        #director-img { width: 35%; background: #fff url('assets/director-pixel.png') no-repeat bottom center; background-size: contain; border-right: 5px solid #2ecc71; }
+        #director-win-speech { width: 65%; padding: 50px; display: flex; flex-direction: column; justify-content: center; background: #1a1a2e; text-align: center; }
+
+        @keyframes typing { from { width: 0 } to { width: 100% } }
+        @keyframes blink-caret { from, to { border-color: transparent } 50% { border-color: orange; } }
+    </style>
+</head>
+<body>
+
+    <!-- CẢNH 1: THE NEXT DAY -->
+    <div id="transition-scene">
+        <div class="typewriter"><h1>The Next Day...</h1></div>
+    </div>
+
+    <!-- CẢNH 2: DOP INTRO -->
+    <div id="dop-intro-scene">
+        <div id="dop-img"></div>
+        <div id="dop-speech">
+            <p style="line-height: 2; font-size: 15px;">"Glad you're here! We have a tight schedule today. I'll be busy with the camera, so you need to handle the Focus Pro system. I'll give you orders, and you must choose the correct action. Don't mess up!"</p>
+            <button class="option-btn" style="width: 300px; margin-top: 30px;" onclick="startGame()">I'M READY!</button>
+        </div>
+    </div>
+
+    <!-- CẢNH 3: GAMEPLAY -->
+    <div id="game-scene">
+        <div id="progress-container"><div id="progress-bar"></div></div>
+        <div id="chat-container">
+            <div id="question-text" class="dop-message">Loading situation...</div>
+            <div id="options-container">
+                <!-- Các nút lựa chọn sẽ hiện ở đây -->
+            </div>
+        </div>
+    </div>
+
+    <!-- CẢNH 4: WIN (Director) -->
+    <div id="win-scene">
+        <div id="director-img"></div>
+        <div id="director-win-speech">
+            <h1 style="color: #f1c40f; margin-bottom: 30px;">EXCELLENT WORK!</h1>
+            <p style="line-height: 2; font-size: 16px;">"Congratulations! You've officially mastered the installation of the Focus Pro. I'm naming you our new 'Installation Master'. Get ready, because Step 3 will be much tougher!"</p>
+            <button class="option-btn" style="background:#2ecc71; color:white; border-color:#27ae60; margin-top:40px; text-align:center" onclick="window.location.href='index.html'">GO TO MENU</button>
+        </div>
+    </div>
+
+    <script>
+        const situations = [
+            {
+                q: "The motor is loose on the rod! It's going to fall!",
+                options: [
+                    { text: "A. Connect the motor via cable", correct: false },
+                    { text: "B. Mount the motor safely onto the rod", correct: true }
+                ],
+                feedback: "Exactly! Safety first."
+            },
+            {
+                q: "I've plugged everything in, but the motor isn't moving when I turn the knob. They aren't talking!",
+                options: [
+                    { text: "A. Pair the hand unit and the motor", correct: true },
+                    { text: "B. Adjust the motor torque", correct: false }
+                ],
+                feedback: "Good. Now they are synced wirelessly."
+            },
+            {
+                q: "The motor is hitting the end of the lens but it doesn't stop. It's too strong!",
+                options: [
+                    { text: "A. Calibrate the lens scale", correct: true },
+                    { text: "B. Focus the lens manually", correct: false }
+                ],
+                feedback: "Correct. We need to set the limits."
+            },
+            {
+                q: "Wait, the image is still a bit blurry in the background. Make it sharp!",
+                options: [
+                    { text: "A. Read out the distance", correct: false },
+                    { text: "B. Focus until the subject is sharp", correct: true }
+                ],
+                feedback: "Perfect shot! That's cinematic."
+            },
+            {
+                q: "I can't see the focus distance on my monitor. What's happening?",
+                options: [
+                    { text: "A. Connect the data cable to the camera", correct: true },
+                    { text: "B. Adjust the monitor's brightness", correct: false }
+                ],
+                feedback: "There we go. Data is flowing now!"
+            }
+        ];
+
+        let currentStep = 0;
+
+        // Tự động chuyển từ màn Next Day sang DOP Intro sau 3 giây
+        setTimeout(() => {
+            document.getElementById('transition-scene').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('transition-scene').style.display = 'none';
+                document.getElementById('dop-intro-scene').style.display = 'flex';
+            }, 500);
+        }, 3000);
+
+        function startGame() {
+            document.getElementById('dop-intro-scene').style.display = 'none';
+            document.getElementById('game-scene').style.display = 'flex';
+            loadSituation();
+        }
+
+        function loadSituation() {
+            const sit = situations[currentStep];
+            document.getElementById('question-text').innerText = sit.q;
+            const container = document.getElementById('options-container');
+            container.innerHTML = "";
+            
+            sit.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = "option-btn";
+                btn.innerText = opt.text;
+                btn.onclick = () => handleAnswer(opt.correct, sit.feedback);
+                container.appendChild(btn);
+            });
+
+            // Cập nhật progress bar
+            document.getElementById('progress-bar').style.width = (currentStep / situations.length) * 100 + "%";
+        }
+
+        function handleAnswer(isCorrect, feedback) {
+            if (isCorrect) {
+                alert(feedback);
+                currentStep++;
+                if (currentStep < situations.length) {
+                    loadSituation();
+                } else {
+                    showWin();
+                }
+            } else {
+                alert("DOP: No! That's not it! Think about the technical verb we need!");
+            }
+        }
+
+        // ĐÃ CẬP NHẬT: Lưu tiến trình để mở khóa Step 3[cite: 3]
+        function showWin() {
+            localStorage.setItem('lfle2006_progress', 3); // Mở khóa Step 3[cite: 3]
+            document.getElementById('game-scene').style.display = 'none';
+            document.getElementById('win-scene').style.display = 'flex';
+        }
+    </script>
+</body>
+</html>

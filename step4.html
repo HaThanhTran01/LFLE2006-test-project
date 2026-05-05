@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Étape 4: Senior Promotion - CDI Contract</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        body { background-color: #34495e; font-family: 'Press Start 2P', cursive; color: white; margin: 0; overflow: hidden; }
+        
+        /* 1. MÀN HỢP ĐỒNG CDI */
+        #contract-scene { 
+            display: flex; height: 100vh; width: 100vw; background: rgba(0,0,0,0.9); 
+            align-items: center; justify-content: center; flex-direction: column; 
+            position: fixed; z-index: 200; transition: 1s;
+        }
+        .contract-paper { 
+            background: #fff; color: #000; padding: 40px; border: 8px solid #f1c40f; 
+            width: 80%; max-width: 600px; line-height: 1.8; position: relative;
+        }
+        .contract-header { text-align: center; border-bottom: 2px solid #000; margin-bottom: 20px; padding-bottom: 10px; }
+        .input-name { 
+            border: none; border-bottom: 3px solid #e74c3c; font-family: 'Press Start 2P'; 
+            font-size: 14px; width: 100%; outline: none; padding: 5px; color: #e74c3c;
+            text-align: center;
+        }
+        .sign-btn { 
+            margin-top: 30px; background: #e74c3c; color: #fff; border: none; 
+            padding: 20px; font-family: 'Press Start 2P'; cursor: pointer; width: 100%;
+        }
+
+        /* 2. MÀN DIRECTOR */
+        #director-scene { display: none; height: 100vh; width: 100vw; }
+        #director-img { width: 30%; background: #fff url('assets/director-pixel.png') no-repeat bottom center; background-size: contain; border-right: 5px solid #f1c40f; }
+        #speech-side { width: 70%; padding: 60px; display: flex; flex-direction: column; justify-content: center; background: rgba(0,0,0,0.85); }
+
+        .btn { 
+            padding: 25px; background: #f1c40f; border: 4px solid #d35400; 
+            font-family: 'Press Start 2P'; font-size: 14px; cursor: pointer; width: fit-content;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- BƯỚC 1: KÝ HỢP ĐỒNG CDI -->
+    <div id="contract-scene">
+        <div class="contract-paper">
+            <div class="contract-header">EMPLOYMENT CONTRACT (CDI)</div>
+            <p style="font-size: 10px; margin-top: 20px;">Between Cinema Broadcast Vietnam and:</p>
+            <input type="text" id="user-name" class="input-name" placeholder="ENTER YOUR NAME" maxlength="20">
+            <p style="font-size: 8px; margin-top: 20px;">Position: SENIOR TECHNICIAN & MENTOR</p>
+            <p style="font-size: 8px;">Status: PERMANENT (CDI)</p>
+            <button class="sign-btn" onclick="signContract()">SIGN CONTRACT</button>
+        </div>
+        <p style="margin-top: 20px; font-size: 8px; color: #bdc3c7;">Congratulations on your promotion!</p>
+    </div>
+
+    <!-- BƯỚC 2: GẶP DIRECTOR -->
+    <div id="director-scene">
+        <div id="director-img"></div>
+        <div id="speech-side">
+            <p id="director-text" style="line-height: 2; font-size: 16px; margin-bottom: 40px;"></p>
+            <button class="btn" onclick="window.location.href='step4ex1.html'">START MENTORING</button>
+        </div>
+    </div>
+
+    <script>
+        function signContract() {
+            const name = document.getElementById('user-name').value.trim();
+            if (name === "") {
+                alert("Please enter your name to sign the contract!");
+                return;
+            }
+
+            // Lưu tên vào localStorage để dùng cho các màn sau
+            localStorage.setItem('senior_name', name);
+
+            // Hiệu ứng chuyển cảnh
+            const contract = document.getElementById('contract-scene');
+            contract.style.opacity = '0';
+            
+            setTimeout(() => {
+                contract.style.display = 'none';
+                const directorScene = document.getElementById('director-scene');
+                directorScene.style.display = 'flex';
+                
+                // Hiển thị lời thoại cá nhân hóa
+                const directorText = document.getElementById('director-text');
+                directorText.innerHTML = `Congratulations, <span style="color:#f1c40f;">${name.toUpperCase()}</span>! <br><br> You have solved every crisis and mastered the gear. You are officially a Senior Technician! <br><br> But being a pro also means sharing your knowledge. A new trainee is arriving today. It’s your turn to be the mentor!`;
+            }, 1000);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Étape 3: Exercise 2 - Technical Support Email</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        body { background-color: #34495e; font-family: 'Press Start 2P', cursive; color: white; margin: 0; display: flex; flex-direction: column; align-items: center; min-height: 100vh; }
+        
+        /* 1. MÀN INTRO (INBOX) */
+        #intro-scene { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; width: 100%; text-align: center; background: #1a1a2e; }
+        .pc-monitor { background: #333; border: 10px solid #7f8c8d; padding: 20px; border-radius: 10px; width: 80%; max-width: 600px; box-shadow: 0 0 50px rgba(0,0,0,0.5); }
+        .mail-notif { background: #fff; color: #333; padding: 20px; border: 4px solid #e74c3c; margin-top: 20px; font-size: 10px; animation: blink 1s infinite; cursor: pointer; }
+
+        /* 2. MÀN BÀI TẬP (EMAIL CLIENT) */
+        #quiz-scene { display: none; width: 95%; max-width: 900px; padding: 40px 0; flex-direction: column; align-items: center; }
+        .email-window { background: #ecf0f1; border-radius: 8px; width: 100%; color: #333; box-shadow: 0 10px 30px rgba(0,0,0,0.3); overflow: hidden; border: 4px solid #bdc3c7; }
+        .email-header { background: #2c3e50; color: #fff; padding: 15px; font-size: 8px; border-bottom: 2px solid #34495e; }
+        .email-body { padding: 30px; line-height: 2.5; font-size: 11px; text-align: justify; }
+
+        /* DRAG & DROP ELEMENTS */
+        #phrase-pool { 
+            width: 100%; background: #16213e; border: 3px solid #f1c40f; 
+            padding: 20px; display: flex; flex-wrap: wrap; gap: 10px; 
+            justify-content: center; margin-bottom: 25px; box-sizing: border-box;
+        }
+        .draggable-word { 
+            background: #fff; color: #333; padding: 8px 12px; font-size: 8px; 
+            cursor: grab; border: 2px solid #34495e; user-select: none;
+        }
+        .drop-target { 
+            display: inline-block; min-width: 100px; border-bottom: 2px dashed #e74c3c; 
+            height: 20px; vertical-align: middle; margin: 0 5px; transition: 0.3s;
+        }
+        .drop-target.drag-over { background: #f1c40f; }
+        .dropped-word { background: #e74c3c; color: #fff; padding: 2px 8px; cursor: pointer; font-size: 8px; }
+
+        /* BUTTONS */
+        .footer { margin-top: 30px; display: flex; gap: 20px; }
+        .btn { font-family: 'Press Start 2P'; cursor: pointer; padding: 15px 30px; font-size: 10px; border: none; }
+        #verify-btn { background: #2ecc71; color: white; border-bottom: 6px solid #27ae60; }
+        #reset-btn { background: #7f8c8d; color: white; border-bottom: 6px solid #34495e; }
+
+        /* POPUP WIN */
+        #overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 100; }
+        #popup { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #fff; color: #000; padding: 40px; border: 10px solid #2ecc71; text-align: center; z-index: 101; width: 80%; max-width: 500px; }
+
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.7; } }
+    </style>
+</head>
+<body>
+
+    <!-- MÀN 1: INTRO INBOX -->
+    <div id="intro-scene">
+        <div class="pc-monitor">
+            <p style="font-size: 12px; color: #2ecc71; margin-bottom: 20px;">[ SYSTEM ONLINE ]</p>
+            <p style="font-size: 8px; line-height: 1.5;">Welcome back, Expert. You have 1 unread message from Studio B.</p>
+            <div class="mail-notif" onclick="startQuiz()">
+                FROM: Marc (Junior Technician)<br><br>
+                SUBJECT: URGENT: LiDAR Setup Failing!
+            </div>
+        </div>
+        <p style="margin-top: 30px; font-size: 8px; color: #bdc3c7;">(Click the notification to open email)</p>
+    </div>
+
+    <!-- MÀN 2: BÀI TẬP EMAIL -->
+    <div id="quiz-scene">
+        <h2 style="color: #f1c40f; font-size: 14px; margin-bottom: 20px;">TECHNICAL SUPPORT MISSION</h2>
+        
+        <div id="phrase-pool">
+            <!-- JS render từ vào đây -->
+        </div>
+
+        <div class="email-window">
+            <div class="email-header">
+                TO: Marc@cinema-broadcast.vn<br>
+                FROM: Expert@cinema-broadcast.vn<br>
+                SUBJECT: Re: LiDAR & Focus Pro Issues
+            </div>
+            <div class="email-body">
+                Hi Marc, <br><br>
+                I received your message. The situation is clear: the image is not sharp and autofocus is failing. 
+                First, please <span class="drop-target" data-answer="mount"></span> the LiDAR unit properly and check the <span class="drop-target" data-answer="sensor plane"></span>. 
+                You should also <span class="drop-target" data-answer="calibrate"></span> the lens profile and make sure the device is not mounted <span class="drop-target" data-answer="upside down"></span>. 
+                If the motor is struggling with that heavy lens, try increasing the <span class="drop-target" data-answer="torque"></span> in the settings. 
+                Finally, update the <span class="drop-target" data-answer="firmware"></span> to the latest version and test the <span class="drop-target" data-answer="focus"></span> again. 
+                <br><br>
+                Let me know the result!
+            </div>
+        </div>
+
+        <div class="footer">
+            <button id="reset-btn" class="btn" onclick="initGame()">RESET</button>
+            <button id="verify-btn" class="btn" onclick="checkAnswers()">SEND EMAIL</button>
+        </div>
+    </div>
+
+    <!-- MÀN 3: WIN POPUP -->
+    <div id="overlay"></div>
+    <div id="popup">
+        <h2 style="color: #27ae60; font-size: 16px;">ACHIEVEMENT UNLOCKED!</h2>
+        <p style="margin: 20px 0; font-size: 10px; line-height: 2;">Marc: "Thanks! The system works perfectly now. The Director is impressed with your guidance!"</p>
+        <p style="font-size: 12px; color: #e67e22; font-weight: bold;">YOU EARNED A CDI CONTRACT!</p>
+        <button class="btn" style="background: #2ecc71; color: white; margin-top: 20px;" onclick="window.location.href='index.html'">FINISH STEP 3</button>
+    </div>
+
+    <script>
+        const words = ["mount", "sensor plane", "calibrate", "upside down", "torque", "firmware", "focus"];
+
+        function startQuiz() {
+            document.getElementById('intro-scene').style.display = 'none';
+            document.getElementById('quiz-scene').style.display = 'flex';
+            initGame();
+        }
+
+        function initGame() {
+            const pool = document.getElementById('phrase-pool');
+            pool.innerHTML = "";
+            const shuffled = [...words].sort(() => Math.random() - 0.5);
+            
+            shuffled.forEach(text => {
+                const div = document.createElement('div');
+                div.className = 'draggable-word';
+                div.innerText = text;
+                div.draggable = true;
+                div.ondragstart = (e) => e.dataTransfer.setData("text", e.target.innerText);
+                pool.appendChild(div);
+            });
+
+            document.querySelectorAll('.drop-target').forEach(target => {
+                target.innerHTML = "";
+                target.style.background = "transparent";
+            });
+        }
+
+        // Drag & Drop Logic
+        document.querySelectorAll('.drop-target').forEach(target => {
+            target.ondragover = (e) => { e.preventDefault(); target.classList.add('drag-over'); };
+            target.ondragleave = () => target.classList.remove('drag-over');
+            target.ondrop = (e) => {
+                e.preventDefault();
+                target.classList.remove('drag-over');
+                const text = e.dataTransfer.getData("text");
+                
+                // Nếu đã có từ, trả về pool
+                if(target.innerText) {
+                    const oldWord = document.createElement('div');
+                    oldWord.className = 'draggable-word';
+                    oldWord.innerText = target.innerText;
+                    oldWord.draggable = true;
+                    oldWord.ondragstart = (ev) => ev.dataTransfer.setData("text", ev.target.innerText);
+                    document.getElementById('phrase-pool').appendChild(oldWord);
+                }
+
+                target.innerHTML = `<span class="dropped-word">${text}</span>`;
+                
+                // Xóa khỏi pool
+                const poolItems = document.querySelectorAll('.draggable-word');
+                for(let item of poolItems) {
+                    if(item.innerText === text) { item.remove(); break; }
+                }
+            };
+        });
+
+        function checkAnswers() {
+            const targets = document.querySelectorAll('.drop-target');
+            let correct = 0;
+            targets.forEach(t => {
+                if(t.innerText.trim() === t.getAttribute('data-answer')) {
+                    correct++;
+                    t.style.background = "rgba(46, 204, 113, 0.2)";
+                } else {
+                    t.style.background = "rgba(231, 76, 60, 0.2)";
+                }
+            });
+
+            if(correct === words.length) {
+                // Lưu tiến trình để mở khóa Step 4 (Nếu có)
+                localStorage.setItem('lfle2006_progress', 4);
+                document.getElementById('overlay').style.display = 'block';
+                document.getElementById('popup').style.display = 'block';
+            } else {
+                alert("The email contains technical errors! Marc might be confused. Please double-check your instructions.");
+            }
+        }
+    </script>
+</body>
+</html>

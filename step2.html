@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Étape 2: Field Operations - Cinema Broadcast Vietnam</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        body { background-color: #34495e; font-family: 'Press Start 2P', cursive; color: white; margin: 0; overflow: hidden; }
+        
+        /* GIAO DIỆN CHÍNH TƯƠNG TỰ STEP 1 */
+        #intro-scene { display: flex; height: 100vh; width: 100vw; }
+        
+        /* Cột trái chứa Director - Nền trắng theo style cậu thích */
+        #director-side { 
+            width: 30%; 
+            background: #ffffff url('assets/director-pixel.png') no-repeat bottom center; 
+            background-size: contain; 
+            border-right: 4px solid #f1c40f; 
+        }
+        
+        /* Cột phải chứa lời thoại */
+        #speech-side { 
+            width: 70%; 
+            padding: 60px; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: center; 
+            background: rgba(0,0,0,0.85); 
+            box-sizing: border-box;
+        }
+
+        .speech-bubble {
+            line-height: 2;
+            font-size: 18px;
+            margin-bottom: 40px;
+            color: #ecf0f1;
+        }
+
+        /* Nút Get Started phong cách Retro */
+        .get-started-btn {
+            padding: 25px 50px;
+            background: #f1c40f;
+            border: 6px solid #d35400;
+            color: #000;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 16px;
+            cursor: pointer;
+            width: fit-content;
+            transition: 0.2s;
+        }
+
+        .get-started-btn:hover {
+            transform: scale(1.05);
+            background: #f39c12;
+        }
+
+        .step-label {
+            color: #f1c40f;
+            font-size: 12px;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="intro-scene">
+        <!-- Nhân vật Director ở cột trái -->
+        <div id="director-side"></div>
+
+        <!-- Nội dung dẫn truyện ở cột phải -->
+        <div id="speech-side">
+            <div class="step-label">Étape 2: Field Operations</div>
+            <p class="speech-bubble">
+                "Now that you have a grasp of the tools, let's move on with using them."
+            </p>
+            
+            <button class="get-started-btn" onclick="goToExercise1()">
+                GET STARTED
+            </button>
+        </div>
+    </div>
+
+    <script>
+        function goToExercise1() {
+            // Chuyển hướng sang bài tập 1 của Step 2
+            window.location.href = 'step2ex1.html';
+        }
+    </script>
+</body>
+</html>

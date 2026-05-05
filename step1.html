@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Étape 1: Team Introduction - Cinema Broadcast Vietnam</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        body { background-color: #34495e; font-family: 'Press Start 2P', cursive; color: white; margin: 0; overflow: hidden; }
+        
+        /* 1. CẢNH GIỚI THIỆU */
+        #intro-scene { display: flex; height: 100vh; width: 100vw; }
+        #director-side { width: 30%; background: #ffffff url('assets/director-pixel.png') no-repeat bottom center; background-size: contain; border-right: 4px solid #f1c40f; }
+        #speech-side { width: 70%; padding: 50px; display: flex; flex-direction: column; justify-content: center; background: rgba(0,0,0,0.85); }
+
+        /* 2. CẢNH BÀI TẬP */
+        #quiz-scene { display: none; height: 100vh; width: 100vw; }
+        
+        #char-column { 
+            width: 30%; background: #ffffff; border-right: 4px solid #f1c40f;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; box-sizing: border-box;
+        }
+        .char-frame { width: 100%; flex-grow: 1; display: flex; align-items: center; justify-content: center; }
+        .char-img { max-width: 90%; max-height: 80%; image-rendering: pixelated; border: 4px solid #34495e; }
+        
+        #task-column { 
+            width: 70%; display: flex; flex-direction: column; 
+            padding: 10px; box-sizing: border-box; gap: 8px; 
+        }
+
+        .task-card { 
+            height: 12%; /* Cố định chiều cao để không bị co giãn khi ẩn bớt thẻ */
+            background: #16213e; border: 3px solid #fff; padding: 10px 20px; 
+            font-size: 11px; cursor: pointer; line-height: 1.4;
+            display: flex; align-items: center; transition: 0.2s;
+            box-sizing: border-box;
+        }
+        .task-card:hover { background: #0f3460; transform: scale(1.01); }
+        .task-card.selected { border-color: #f1c40f; background: #1a1a2e; color: #f1c40f; }
+
+        /* UI ELEMENTS */
+        .job-tag { background: #f1c40f; color: #000; padding: 15px; font-size: 14px; width: 100%; text-align: center; margin: 15px 0; }
+        button { font-family: 'Press Start 2P'; cursor: pointer; }
+        #verify-btn { background: #e74c3c; color: white; border: 4px solid #c0392b; padding: 20px; width: 100%; font-size: 12px; }
+        
+        #popup {
+            display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            background: #fff; color: #000; padding: 30px; border: 8px solid #f1c40f; text-align: center; z-index: 100; width: 400px;
+        }
+        #overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 99; }
+    </style>
+</head>
+<body>
+
+    <div id="intro-scene">
+        <div id="director-side"></div>
+        <div id="speech-side">
+            <p style="line-height: 2;">"Welcome on board! I'm the Director of Cinema Broadcast Vietnam. Before we start your internship, you need to know who’s doing what in our team. Can you match each member with their main mission?"</p>
+            <button onclick="startQuiz()" style="padding: 20px; background: #f1c40f; border: 4px solid #d35400; width: 200px;">NEXT</button>
+        </div>
+    </div>
+
+    <div id="quiz-scene">
+        <div id="char-column">
+            <div class="char-frame"><img id="current-img" src="" class="char-img"></div>
+            <div id="current-title" class="job-tag">JOB TITLE</div>
+            <button id="verify-btn" onclick="checkAnswer()">VERIFY TASK</button>
+        </div>
+        <div id="task-column"></div>
+    </div>
+
+    <div id="overlay"></div>
+    <div id="popup">
+        <h2 style="font-size: 14px;">EXCELLENT!</h2>
+        <p id="popup-text" style="font-size: 10px; margin: 20px 0;">Mission confirmed.</p>
+        <button onclick="nextRound()" style="padding: 15px; background: #2ecc71; border: 4px solid #27ae60;">NEXT MEMBER</button>
+    </div>
+
+    <script>
+        const teamData = [
+            { id: 0, title: "DOP", img: "assets/char-dop.png", task: "Design the lighting and the overall visual look of the film." },
+            { id: 1, title: "CAMERA OPERATOR", img: "assets/char-co.png", task: "Frame the shots and handle the camera movements." },
+            { id: 2, title: "COLORIST", img: "assets/char-color.png", task: "Adjust color spaces and create the final grade or look." },
+            { id: 3, title: "ANIMATOR", img: "assets/char-anim.png", task: "Create 2D/3D animations and moving graphic elements." },
+            { id: 4, title: "SOUND COMPOSER", img: "assets/char-sound.png", task: "Compose the original music and design the soundscape." },
+            { id: 5, title: "POST-PRODUCER", img: "assets/char-post.png", task: "Coordinate the entire workflow from editing to the final delivery." },
+            { id: 6, title: "CAMERA ASSISTANT", img: "assets/char-ca.png", task: "Pull focus to ensure the image remains sharp throughout the scene." }
+        ];
+
+        let currentIndex = 0;
+        let selectedTaskId = -1;
+
+        function startQuiz() {
+            document.getElementById('intro-scene').style.display = 'none';
+            document.getElementById('quiz-scene').style.display = 'flex';
+            renderTasks();
+            updateChar();
+        }
+
+        function renderTasks() {
+            const container = document.getElementById('task-column');
+            const shuffledTasks = [...teamData].sort(() => Math.random() - 0.5);
+            
+            container.innerHTML = shuffledTasks.map(item => `
+                <div class="task-card" id="task-${item.id}" onclick="selectTask(this, ${item.id})">
+                    ${item.task}
+                </div>
+            `).join('');
+        }
+
+        function updateChar() {
+            const member = teamData[currentIndex];
+            document.getElementById('current-title').innerText = member.title;
+            document.getElementById('current-img').src = member.img;
+            selectedTaskId = -1;
+            document.querySelectorAll('.task-card').forEach(c => c.classList.remove('selected'));
+        }
+
+        function selectTask(el, id) {
+            document.querySelectorAll('.task-card').forEach(c => c.classList.remove('selected'));
+            el.classList.add('selected');
+            selectedTaskId = id;
+        }
+
+        function checkAnswer() {
+            if (selectedTaskId === -1) return alert("Select a task first!");
+            if (selectedTaskId === teamData[currentIndex].id) {
+                document.getElementById('overlay').style.display = 'block';
+                document.getElementById('popup').style.display = 'block';
+            } else {
+                alert("Incorrect mission for this role!");
+            }
+        }
+
+        function nextRound() {
+            // 1. Tìm thẻ bài tập đang được chọn và ẩn nó đi nhưng vẫn giữ chỗ
+            const selectedTask = document.querySelector('.task-card.selected');
+            
+            if (selectedTask) {
+                selectedTask.style.visibility = 'hidden';
+                selectedTask.style.pointerEvents = 'none';
+                selectedTask.classList.remove('selected');
+            }
+
+            // 2. Đóng Popup và overlay
+            document.getElementById('overlay').style.display = 'none';
+            document.getElementById('popup').style.display = 'none';
+
+            // 3. Chuyển nhân vật
+            currentIndex++;
+
+            if (currentIndex < teamData.length) {
+                updateChar();
+            } else {
+                alert("Bravo! You have correctly identified the entire Cinema Broadcast Vietnam team.");
+                window.location.href = 'step1ex2.html'; 
+            }
+        }
+    </script>
+</body>
+</html>

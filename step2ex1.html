@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Étape 2: Exercise 1 - Tutorial Workflow</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        body { background-color: #34495e; font-family: 'Press Start 2P', cursive; color: white; margin: 0; display: flex; flex-direction: column; align-items: center; padding: 20px; box-sizing: border-box; min-height: 200vh; /* Tăng chiều cao để thử nghiệm cuộn chuột */ }
+        
+        #header-area { text-align: center; margin-bottom: 20px; width: 100%; }
+        h1 { font-size: 20px; color: #f1c40f; margin-bottom: 15px; }
+        #header-area p { font-size: 10px; line-height: 1.6; max-width: 850px; margin: 0 auto 20px; color: #bdc3c7; }
+
+        /* VIDEO AREA - Hệ thống Sticky */
+        #video-anchor { width: 90%; max-width: 850px; aspect-ratio: 16 / 9; margin-bottom: 40px; }
+        
+        .video-container {
+            width: 100%;
+            height: 100%;
+            border: 6px solid #f1c40f;
+            background: #000;
+            transition: all 0.4s ease;
+            z-index: 1000;
+            box-sizing: border-box;
+        }
+
+        /* Khi cuộn xuống, class này sẽ được kích hoạt bằng JS */
+        .video-container.sticky {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 320px;
+            height: 180px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border-width: 3px;
+        }
+
+        iframe { width: 100%; height: 100%; border: none; }
+
+        /* GAMEPLAY AREA - Căn chỉnh đối xứng 1:1 */
+        #game-container { 
+            display: flex; 
+            width: 90%; 
+            max-width: 850px; 
+            gap: 30px; 
+            justify-content: center;
+        }
+        
+        .column { width: 50%; display: flex; flex-direction: column; gap: 20px; }
+        
+        /* CỘT TRÁI: STEPS */
+        .step-box { 
+            background: #ffffff; color: #333; padding: 20px; border: 4px solid #f1c40f; 
+            height: 140px; display: flex; flex-direction: column; justify-content: space-between;
+            box-sizing: border-box;
+        }
+        .step-title { font-size: 11px; font-weight: bold; color: #e67e22; }
+        .drop-zone { 
+            border: 2px dashed #34495e; height: 75px; 
+            display: flex; align-items: center; justify-content: center; 
+            font-size: 7px; color: #7f8c8d; text-align: center; padding: 5px;
+        }
+        .drop-zone.drag-over { background: #f1c40f; border-style: solid; }
+
+        /* CỘT PHẢI: IDEAS */
+        .idea-card { 
+            background: #16213e; border: 3px solid #fff; padding: 15px; 
+            font-size: 9px; cursor: grab; line-height: 1.6; user-select: none;
+            height: 140px; display: flex; align-items: center; justify-content: center;
+            text-align: center; box-sizing: border-box;
+        }
+        .idea-card:active { cursor: grabbing; opacity: 0.8; }
+
+        /* CONTROLS */
+        #controls { margin: 50px 0; display: flex; gap: 30px; width: 90%; max-width: 850px; }
+        .btn { 
+            font-family: 'Press Start 2P'; cursor: pointer; padding: 20px; border: none; 
+            font-size: 14px; flex: 1; transition: 0.2s;
+        }
+        #verify-btn { background: #e74c3c; color: white; border-bottom: 6px solid #c0392b; }
+        #reset-btn { background: #2c3e50; color: #bdc3c7; border-bottom: 6px solid #1a252f; }
+        .btn:hover { transform: translateY(-3px); }
+
+        /* POPUP */
+        #overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 9999; }
+        #popup {
+            display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            background: #fff; color: #000; padding: 40px; border: 10px solid #f1c40f; text-align: center; z-index: 10000;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="header-area">
+        <h1>EXERCISE 1: THE TUTORIAL STRUCTURE</h1>
+        <p>Watch this video and find out how a tutorial works. To achieve that, match each step with the correct idea:</p>
+    </div>
+
+    <!-- Mỏ neo để giữ chỗ cho Video khi nó chuyển sang Sticky -->
+    <div id="video-anchor">
+        <div class="video-container" id="main-video">
+            <iframe src="https://www.youtube.com/embed/vCH160js3HU?rel=0&amp;cc_load_policy=0" allowfullscreen></iframe>
+        </div>
+    </div>
+
+    <div id="game-container">
+        <!-- Cột các Step -->
+        <div class="column" id="step-column">
+            <div class="step-box">
+                <div class="step-title">1. DESCRIPTION</div>
+                <div class="drop-zone" data-correct-id="idea-1" ondragover="event.preventDefault(); this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="handleDrop(event, this)">DROP IDEA HERE</div>
+            </div>
+            <div class="step-box">
+                <div class="step-title">2. INSTALLATION</div>
+                <div class="drop-zone" data-correct-id="idea-2" ondragover="event.preventDefault(); this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="handleDrop(event, this)">DROP IDEA HERE</div>
+            </div>
+            <div class="step-box">
+                <div class="step-title">3. CONFIGURATION</div>
+                <div class="drop-zone" data-correct-id="idea-3" ondragover="event.preventDefault(); this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="handleDrop(event, this)">DROP IDEA HERE</div>
+            </div>
+            <div class="step-box">
+                <div class="step-title">4. PRACTICAL TIPS</div>
+                <div class="drop-zone" data-correct-id="idea-4" ondragover="event.preventDefault(); this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="handleDrop(event, this)">DROP IDEA HERE</div>
+            </div>
+        </div>
+
+        <!-- Cột các Idea -->
+        <div class="column" id="idea-column"></div>
+    </div>
+
+    <div id="controls">
+        <button id="reset-btn" class="btn" onclick="initGame()">RESET</button>
+        <button id="verify-btn" class="btn" onclick="checkAnswers()">VERIFY</button>
+    </div>
+
+    <div id="overlay"></div>
+    <div id="popup">
+        <h2 style="font-size: 16px;">EXCELLENT WORK!</h2>
+        <button onclick="window.location.href='step2ex2.html'" style="padding: 15px; background: #2ecc71; font-family: 'Press Start 2P'; cursor: pointer; border: none; margin-top: 20px;">NEXT EXERCISE</button>
+    </div>
+
+    <script>
+        const ideaData = [
+            { id: "idea-1", text: "Gives the general presentation of the equipment and its functions." },
+            { id: "idea-2", text: "Explains how to mount the system and connect the parts." },
+            { id: "idea-3", text: "Shows how to calibrate the lens profile and measure the distance." },
+            { id: "idea-4", text: "Gives advice to improve performance and avoid mistakes." }
+        ];
+
+        // 1. Khởi tạo Game
+        function initGame() {
+            const ideaCol = document.getElementById('idea-column');
+            ideaCol.innerHTML = "";
+            const shuffled = [...ideaData].sort(() => Math.random() - 0.5);
+            
+            shuffled.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'idea-card';
+                div.id = item.id;
+                div.draggable = true;
+                div.innerText = item.text;
+                div.ondragstart = (e) => e.dataTransfer.setData("text", e.target.id);
+                ideaCol.appendChild(div);
+            });
+
+            document.querySelectorAll('.drop-zone').forEach(zone => {
+                zone.innerText = "DROP IDEA HERE";
+                zone.style.borderColor = "#34495e";
+                zone.style.background = "transparent";
+            });
+        }
+
+        // 2. Xử lý Sticky Video khi cuộn
+        window.addEventListener('scroll', () => {
+            const videoContainer = document.getElementById('main-video');
+            const anchor = document.getElementById('video-anchor');
+            const anchorRect = anchor.getBoundingClientRect();
+
+            if (anchorRect.bottom < 0) {
+                videoContainer.classList.add('sticky');
+            } else {
+                videoContainer.classList.remove('sticky');
+            }
+        });
+
+        // 3. Logic Kéo Thả
+        function handleDrop(e, zone) {
+            e.preventDefault();
+            zone.classList.remove('drag-over');
+            const id = e.dataTransfer.getData("text");
+            const el = document.getElementById(id);
+            const originalParent = el.parentNode;
+
+            if (zone.children.length > 0) {
+                const existing = zone.children[0];
+                originalParent.appendChild(existing);
+            }
+
+            zone.innerText = "";
+            zone.appendChild(el);
+            el.style.width = "100%";
+            el.style.height = "100%";
+            el.style.border = "none";
+        }
+
+        // 4. Kiểm tra đáp án
+        function checkAnswers() {
+            const zones = document.querySelectorAll('.drop-zone');
+            let correctCount = 0;
+
+            zones.forEach(zone => {
+                const card = zone.querySelector('.idea-card');
+                if (card) {
+                    if (card.id === zone.getAttribute('data-correct-id')) {
+                        correctCount++;
+                        zone.style.background = "rgba(46, 204, 113, 0.2)";
+                        zone.style.borderColor = "#2ecc71";
+                    } else {
+                        zone.style.background = "rgba(231, 76, 60, 0.2)";
+                        zone.style.borderColor = "#e74c3c";
+                    }
+                }
+            });
+
+            if (correctCount === 4) {
+                document.getElementById('overlay').style.display = 'block';
+                document.getElementById('popup').style.display = 'block';
+            } else {
+                alert("Incorrect coordination! Check the tutorial again.");
+            }
+        }
+
+        window.onload = initGame;
+    </script>
+</body>
+</html>

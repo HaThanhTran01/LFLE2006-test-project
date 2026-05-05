@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Étape 1: Exercice 2 - Equipment ID</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        body { background-color: #34495e; font-family: 'Press Start 2P', cursive; color: white; margin: 0; overflow: hidden; }
+        
+        /* 1. MÀN CHÀO HỎI */
+        #intro-scene { display: flex; height: 100vh; width: 100vw; }
+        #director-side { width: 30%; background: #ffffff url('assets/director-pixel.png') no-repeat bottom center; background-size: contain; border-right: 4px solid #f1c40f; }
+        #speech-side { width: 70%; padding: 50px; display: flex; flex-direction: column; justify-content: center; background: rgba(0,0,0,0.85); }
+
+        /* 2. MÀN BÀI TẬP */
+        #quiz-scene { display: none; height: 100vh; width: 100vw; flex-direction: column; padding: 20px; box-sizing: border-box; }
+        #header-area { text-align: center; margin-bottom: 15px; }
+        #table-name { color: #f1c40f; font-size: 20px; margin-bottom: 8px; }
+        #instruction { font-size: 10px; color: #bdc3c7; }
+
+        #main-gameplay { display: flex; flex-grow: 1; gap: 30px; justify-content: center; align-items: center; overflow: hidden; }
+        
+        #situation-column { width: 60%; display: flex; flex-direction: column; gap: 12px; height: 100%; justify-content: center; }
+        .situation-card { 
+            background: #ffffff; color: #333; padding: 15px; border: 4px solid #f1c40f;
+            display: flex; align-items: center; gap: 15px; min-height: 20%; box-sizing: border-box;
+        }
+        .mini-char { width: 60px; height: 60px; image-rendering: pixelated; object-fit: contain; }
+        .speech-text { font-size: 10px; line-height: 1.6; flex: 1; }
+        
+        .drop-zone { 
+            width: 160px; height: 80px; border: 3px dashed #34495e; 
+            display: flex; align-items: center; justify-content: center; 
+            font-size: 8px; text-align: center; color: #7f8c8d; padding: 5px;
+        }
+        .drop-zone.drag-over { background: #f1c40f; border-style: solid; }
+
+        #tool-column { width: 35%; display: flex; flex-direction: column; gap: 12px; height: 100%; justify-content: center; }
+        .tool-item { 
+            background: #16213e; border: 3px solid #fff; padding: 10px;
+            font-size: 10px; cursor: grab; text-align: center; min-height: 20%;
+            user-select: none; display: flex; flex-direction: column; 
+            align-items: center; justify-content: center; gap: 8px; box-sizing: border-box;
+        }
+        .tool-img { width: 60px; height: 40px; object-fit: contain; image-rendering: pixelated; pointer-events: none; }
+        .tool-item:active { cursor: grabbing; opacity: 0.7; }
+
+        /* FOOTER CONTROLS */
+        #footer-controls { display: flex; justify-content: space-between; align-items: center; padding: 0 20px; margin-top: 10px; }
+        .nav-btn { background: #2c3e50; color: #f1c40f; border: 3px solid #f1c40f; padding: 10px; font-family: 'Press Start 2P'; font-size: 10px; cursor: pointer; }
+        #verify-btn { background: #e74c3c; color: white; border: 5px solid #c0392b; padding: 18px 50px; font-size: 14px; cursor: pointer; font-family: 'Press Start 2P'; }
+        
+        #popup {
+            display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            background: #fff; color: #000; padding: 40px; border: 10px solid #f1c40f; text-align: center; z-index: 100;
+        }
+        #overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 99; }
+    </style>
+</head>
+<body>
+
+    <div id="intro-scene">
+        <div id="director-side"></div>
+        <div id="speech-side">
+            <p style="line-height: 2; font-size: 14px;">"Great, you know the team! Now, let’s see if you can prep the gear for tomorrow’s shoot. Identify these items on the table. A filmmaker is only as good as their tools!"[cite: 1]</p>
+            <button onclick="startQuiz()" style="padding: 20px; background: #f1c40f; border: 4px solid #d35400; font-family: 'Press Start 2P'; font-size: 12px;">LET'S PREP</button>
+        </div>
+    </div>
+
+    <div id="quiz-scene">
+        <div id="header-area">
+            <div id="table-name">TABLE NAME</div>
+            <div id="instruction">DRAG THE CORRECT TOOL INTO THE DASHED BOX</div>
+        </div>
+        <div id="main-gameplay">
+            <div id="situation-column"></div>
+            <div id="tool-column"></div>
+        </div>
+        
+        <div id="footer-controls">
+            <select class="nav-btn" onchange="jumpToTable(this.value)">
+                <option value="">SELECT TABLE...</option>
+                <option value="0">Table 1: Glass</option>
+                <option value="1">Table 2: Life-Savers</option>
+                <option value="2">Table 3: Stability</option>
+                <option value="3">Table 4: Glow</option>
+            </select>
+            
+            <button id="verify-btn" onclick="checkTable()">VERIFY STATION</button>
+            
+            <button class="nav-btn" onclick="loadTable()" style="border-color: #e67e22; color: #e67e22;">RESET TABLE</button>
+        </div>
+    </div>
+
+    <div id="overlay"></div>
+    <div id="popup">
+        <h2 style="font-size: 18px;">STATION COMPLETED!</h2>
+        <button onclick="nextTable()" style="padding: 15px; background: #2ecc71; border: 4px solid #27ae60; font-family: 'Press Start 2P'; margin-top: 20px;">NEXT STATION</button>
+    </div>
+
+    <script>
+        const allTables = [
+            {
+                name: "Table 1 : The Glass Station[cite: 1]",
+                data: [
+                    { id: 0, speech: "I need to film a tiny insect in extreme close-up.", tool: "Macro lens", icon: "macro.png" },
+                    { id: 1, speech: "We want that widescreen cinematic look with oval bokeh.", tool: "Anamorphic lens", icon: "anamorphic.png" },
+                    { id: 2, speech: "I need a fixed focal length with wide aperture for low light.", tool: "Prime lens", icon: "prime.png" },
+                    { id: 3, speech: "We need to change focal lengths quickly for documentary.", tool: "Zoom lens", icon: "zoom.png" }
+                ]
+            },
+            {
+                name: "Table 2 : The Life-Savers[cite: 1]",
+                data: [
+                    { id: 4, speech: "The camera is dying! We need power, fast!", tool: "Battery", icon: "battery.png" },
+                    { id: 5, speech: "The 6K footage is huge. We need more storage space.", tool: "Memory card", icon: "memory.png" },
+                    { id: 6, speech: "A cable is loose! Secure it before someone falls.", tool: "Gaffer tape", icon: "gaffer.png" }
+                ]
+            },
+            {
+                name: "Table 3 : The Stability Station[cite: 1]",
+                data: [
+                    { id: 7, speech: "Long-take shooting. My back and arms are hurting!", tool: "Easyrig", icon: "easyrig.png" },
+                    { id: 8, speech: "I need a perfectly still shot for this interview.", tool: "Tripod", icon: "tripod.png" },
+                    { id: 9, speech: "Follow the actor running through the forest with zero shakes.", tool: "Gimbal", icon: "gimbal.png" }
+                ]
+            },
+            {
+                name: "Table 4 : The Glow Station[cite: 1]",
+                data: [
+                    { id: 10, speech: "The light is too harsh on the face. We need to diffuse it.", tool: "Softbox", icon: "softbox.png" },
+                    { id: 11, speech: "Where can I mount this heavy spotlight safely?", tool: "Light stand", icon: "light-stand.png" },
+                    { id: 12, speech: "We are shooting outside. Use the sun to fill shadows.", tool: "Reflector", icon: "reflector.png" },
+                    { id: 13, speech: "A portable, dimmable light source that doesn't get hot.", tool: "LED panel", icon: "led.png" }
+                ]
+            }
+        ];
+
+        let currentTableIndex = 0;
+
+        function startQuiz() {
+            document.getElementById('intro-scene').style.display = 'none';
+            document.getElementById('quiz-scene').style.display = 'flex';
+            loadTable();
+        }
+
+        function loadTable() {
+            const table = allTables[currentTableIndex];
+            document.getElementById('table-name').innerText = table.name;
+
+            const sitCol = document.getElementById('situation-column');
+            sitCol.innerHTML = table.data.map((item, index) => {
+                // Logic đổi tên ảnh tự động theo nguyên lý: t + (số bàn + 1) + char + (vị trí câu + 1)
+                const charImgName = `t${currentTableIndex + 1}char${index + 1}.png`;
+                
+                return `
+                    <div class="situation-card">
+                        <img src="assets/${charImgName}" class="mini-char" alt="Character">
+                        <div class="speech-text">"${item.speech}"</div>
+                        <div class="drop-zone" data-correct-id="${item.id}" ondragover="event.preventDefault(); this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="handleDrop(event, this)">DROP TOOL HERE</div>
+                    </div>
+                `;
+            }).join('');
+
+            const toolCol = document.getElementById('tool-column');
+            const shuffled = [...table.data].sort(() => Math.random() - 0.5);
+            toolCol.innerHTML = shuffled.map(item => `
+                <div class="tool-item" id="tool-${item.id}" draggable="true" ondragstart="handleDragStart(event, ${item.id})">
+                    <img src="assets/${item.icon}" class="tool-img">
+                    <span>${item.tool}</span>
+                </div>
+            `).join('');
+        }
+
+        function handleDragStart(e, id) { e.dataTransfer.setData("text/plain", id); }
+
+        function handleDrop(e, zone) {
+            e.preventDefault();
+            zone.classList.remove('drag-over');
+            const toolId = e.dataTransfer.getData("text/plain");
+            const draggedTool = document.getElementById(`tool-${toolId}`);
+            const originalParent = draggedTool.parentNode;
+
+            if (zone.children.length > 0 && zone.querySelector('.tool-item')) {
+                const existingTool = zone.querySelector('.tool-item');
+                originalParent.appendChild(existingTool);
+                if (originalParent.id === "tool-column") {
+                    existingTool.style.width = "";
+                    existingTool.style.border = "3px solid #fff";
+                }
+            }
+
+            if (zone.innerText.includes("DROP")) zone.innerText = "";
+            zone.appendChild(draggedTool);
+            draggedTool.style.width = "100%";
+            draggedTool.style.border = "none";
+        }
+
+        function jumpToTable(index) {
+            if (index !== "") {
+                currentTableIndex = parseInt(index);
+                loadTable();
+            }
+        }
+
+        function checkTable() {
+            const zones = document.querySelectorAll('.drop-zone');
+            let correct = 0;
+            zones.forEach(zone => {
+                const tool = zone.querySelector('.tool-item');
+                if (tool && tool.id.split('-')[1] == zone.getAttribute('data-correct-id')) {
+                    correct++;
+                    zone.style.borderColor = "#2ecc71";
+                } else {
+                    zone.style.borderColor = "#e74c3c";
+                }
+            });
+
+            if (correct === allTables[currentTableIndex].data.length) {
+                document.getElementById('overlay').style.display = 'block';
+                document.getElementById('popup').style.display = 'block';
+            } else {
+                alert("Technical error! Match the tools correctly.");
+            }
+        }
+
+        function nextTable() {
+            document.getElementById('overlay').style.display = 'none';
+            document.getElementById('popup').style.display = 'none';
+            currentTableIndex++;
+            if (currentTableIndex < allTables.length) loadTable();
+            else window.location.href = 'step1ex3.html';
+        }
+    </script>
+</body>
+</html>

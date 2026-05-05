@@ -3,25 +3,160 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Jeu d'histoire - LFLE2006 Project</title>
-    <link rel="stylesheet" href="assets/style.css"> </head>
+    <title>Cinema Broadcast Vietnam - Menu</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: #34495e; 
+            font-family: 'Press Start 2P', cursive;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            color: #fff;
+        }
+
+        h1 {
+            font-size: 18px;
+            text-align: center;
+            color: #f1c40f;
+            text-shadow: 3px 3px #000;
+            margin-bottom: 50px;
+            position: relative;
+        }
+
+        h1::before {
+            content: "";
+            display: block;
+            width: 800px; /* Điều chỉnh lại chiều rộng ảnh nền cho cân đối */
+            height: 200px;
+            margin: 0 auto 20px auto;
+            background-image: url('assets/background.png'); 
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            image-rendering: pixelated;
+        }
+
+        .menu-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            width: 90%;
+            max-width: 600px;
+        }
+
+        .step-card {
+            background: #2c3e50;
+            border: 4px solid #7f8c8d;
+            padding: 20px;
+            text-align: center;
+            cursor: not-allowed;
+            opacity: 0.6;
+            transition: 0.3s;
+        }
+
+        .unlocked {
+            border-color: #e74c3c;
+            opacity: 1;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(231, 76, 60, 0.3);
+        }
+
+        .unlocked:hover {
+            transform: scale(1.05);
+            background: #3e5871;
+        }
+
+        .step-card span {
+            display: block;
+            font-size: 9px;
+            margin-top: 10px;
+            color: #bdc3c7;
+        }
+
+        .lock-icon {
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+
+        #reset-btn {
+            margin-top: 40px;
+            background: none;
+            border: none;
+            color: #95a5a6;
+            cursor: pointer;
+            font-family: 'Press Start 2P';
+            font-size: 8px;
+            text-decoration: underline;
+        }
+    </style>
+</head>
 <body>
 
-    <div id="game-container">
-        <h1>Cinema Broadcast Vietnam: Le Défi</h1>
-        
-        <div id="scene-image">
-            <img id="display-img" src="assets/welcome.jpg" alt="Cinema Stage" style="width:100%; max-width:600px;">
+    <h1>CINEMA BROADCAST VIETNAM:<br>LEARNING WHILE GAMING</h1>
+
+    <div class="menu-container">
+        <!-- Step 1 luôn luôn mở khóa -->
+        <div id="step-1" class="step-card unlocked" onclick="startStep(1)">
+            <div class="lock-icon">🔓</div>
+            1st step
+            <span>The Newbie</span>
         </div>
 
-        <div id="story-text">
-            Chào mừng bạn đến với Cinema Broadcast Vietnam! Bạn đã sẵn sàng bắt đầu kỳ thực tập của mình chưa?
+        <div id="step-2" class="step-card">
+            <div class="lock-icon">🔒</div>
+            2nd step
+            <span>The Technician</span>
         </div>
 
-        <div id="choices">
-            <button onclick="nextScene('stage1')">Bắt đầu ngay!</button>
+        <div id="step-3" class="step-card">
+            <div class="lock-icon">🔒</div>
+            3rd step
+            <span>The Expert</span>
+        </div>
+
+        <div id="step-4" class="step-card">
+            <div class="lock-icon">🔒</div>
+            Last step
+            <span>The Senior</span>
         </div>
     </div>
 
-    <script src="scripts/game.js"></script> </body>
+    <button id="reset-btn" onclick="resetGame()">[ Reset Progress ]</button>
+
+    <script>
+        function checkProgress() {
+            // Lấy tiến trình từ localStorage, mặc định là 1
+            const progress = parseInt(localStorage.getItem('lfle2006_progress')) || 1;
+            
+            for (let i = 2; i <= 4; i++) {
+                if (progress >= i) {
+                    const el = document.getElementById('step-' + i);
+                    if(el) {
+                        el.classList.add('unlocked');
+                        el.querySelector('.lock-icon').innerText = '🔓';
+                        el.setAttribute('onclick', `startStep(${i})`);
+                    }
+                }
+            }
+        }
+
+        function startStep(num) {
+            window.location.href = `step${num}.html`;
+        }
+
+        function resetGame() {
+            if(confirm("Are you sure you want to reset all your progress?")) {
+                localStorage.removeItem('lfle2006_progress');
+                location.reload();
+            }
+        }
+
+        // Kiểm tra ngay khi tải trang[cite: 2]
+        window.onload = checkProgress;
+    </script>
+</body>
 </html>

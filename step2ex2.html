@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Étape 2: Exercise 2 - Listening Comprehension</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        body { background-color: #34495e; font-family: 'Press Start 2P', cursive; color: white; margin: 0; padding: 20px; box-sizing: border-box; min-height: 250vh; display: flex; flex-direction: column; align-items: center; }
+        
+        #header-area { text-align: center; margin-bottom: 20px; width: 100%; }
+        h1 { font-size: 18px; color: #f1c40f; margin-bottom: 15px; }
+        #header-area p { font-size: 10px; line-height: 1.6; max-width: 1000px; margin: 0 auto 20px; color: #bdc3c7; }
+
+        /* VIDEO AREA */
+        #video-anchor { width: 90%; max-width: 1000px; aspect-ratio: 16 / 9; margin-bottom: 40px; }
+        .video-container { width: 100%; height: 100%; border: 6px solid #f1c40f; background: #000; transition: all 0.4s ease; z-index: 2000; box-sizing: border-box; }
+        .video-container.sticky { position: fixed; top: 20px; right: 20px; width: 300px; height: 170px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); border-width: 3px; }
+        iframe { width: 100%; height: 100%; border: none; }
+
+        /* MAIN CONTENT LAYOUT */
+        #main-layout { display: flex; width: 95%; max-width: 1200px; gap: 30px; align-items: flex-start; }
+
+        /* CỘT TRÁI: PHRASE POOL (Sticky) */
+        #left-sidebar { width: 250px; position: sticky; top: 20px; z-index: 1000; }
+        #phrase-pool { 
+            background: #16213e; border: 3px solid #f1c40f; padding: 15px; 
+            display: flex; flex-direction: column; gap: 10px; 
+            max-height: 80vh; overflow-y: auto; box-sizing: border-box;
+        }
+        .draggable-word { 
+            background: #fff; color: #333; padding: 10px; font-size: 8px; 
+            cursor: grab; border: 2px solid #fff; user-select: none; text-align: center;
+        }
+        .draggable-word:hover { border-color: #f1c40f; }
+
+        /* CỘT PHẢI: TEXT CONTENT */
+        #right-content { flex: 1; }
+        #text-content { 
+            background: #ffffff; color: #333; padding: 40px; line-height: 3; 
+            font-size: 11px; text-align: justify; border: 4px solid #f1c40f; box-sizing: border-box;
+        }
+        .drop-target { 
+            display: inline-block; min-width: 120px; border-bottom: 2px dashed #34495e; 
+            margin: 0 5px; height: 25px; vertical-align: middle; transition: 0.3s; text-align: center;
+        }
+        .drop-target.drag-over { background: #f1c40f; }
+        .dropped-word { background: #16213e; color: #fff; padding: 4px 10px; font-size: 8px; cursor: pointer; border-radius: 2px; }
+
+        /* CONTROLS */
+        #footer-controls { margin: 50px 0; display: flex; gap: 20px; width: 100%; justify-content: center; }
+        .btn { font-family: 'Press Start 2P'; cursor: pointer; padding: 20px 40px; border: none; font-size: 12px; }
+        #verify-btn { background: #e74c3c; color: white; border-bottom: 6px solid #c0392b; }
+        #reset-btn { background: #2c3e50; color: #bdc3c7; border-bottom: 6px solid #1a252f; }
+
+        /* POPUP */
+        #overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 9999; }
+        #popup { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #fff; color: #000; padding: 40px; border: 10px solid #f1c40f; text-align: center; z-index: 10000; }
+    </style>
+</head>
+<body>
+
+    <div id="header-area">
+        <h1>EXERCISE 2: THE HAND UNIT DETAILS</h1>
+        <p>Listen from 10:06 to 11:33. Drag words from the LEFT SIDE into the blanks. Scroll down safely!</p>
+    </div>
+
+    <div id="video-anchor">
+        <div class="video-container" id="main-video">
+            <iframe src="https://www.youtube.com/embed/vCH160js3HU?start=606&rel=0&cc_load_policy=0" allowfullscreen></iframe>
+        </div>
+    </div>
+
+    <div id="main-layout">
+        <!-- Cột trái chứa kho từ -->
+        <div id="left-sidebar">
+            <div id="phrase-pool">
+                <!-- JS render từ vào đây -->
+            </div>
+        </div>
+
+        <!-- Cột phải chứa văn bản -->
+        <div id="right-content">
+            <div id="text-content">
+                The all-in-one bundle for the focus Pro comes with this new three-channel hand unit. A hand unit for the Ronin 4D in RS3 has been out for a while now, but this new one is a little bit different. This hand unit allows you <span class="drop-target" data-answer="to control focus"></span>, Iris and zoom independently via the slider, <span class="drop-target" data-answer="rocker"></span> and wheel. If you have both the hand unit and grip connected together, the hand unit's inputs will be <span class="drop-target" data-answer="prioritized"></span> over the grip. When the hand unit is off, the <span class="drop-target" data-answer="focus knob"></span> has no resistance at all but when you turn the unit on, it feels much nicer. You can <span class="drop-target" data-answer="dial"></span> in the <span class="drop-target" data-answer="dampening"></span> you want in the menu or by holding down the top button here and turning the dial. The slider for the iris is all right but the <span class="drop-target" data-answer="zoom rocker"></span> feels much <span class="drop-target" data-answer="plasticker"></span> than I would have wanted considering <span class="drop-target" data-answer="the unit's price"></span>. It also has a little screen on it here where you can configure a few things, it can be a bit fiddly to adjust because it really is very small, and there are no physical buttons from menu control, just the <span class="drop-target" data-answer="touch screen"></span>. Swiping down from the top brings up the full <span class="drop-target" data-answer="menu system"></span> where you can adjust a bunch and set up <span class="drop-target" data-answer="Focus Modes"></span> if you need to as well. At the top of the <span class="drop-target" data-answer="unit"></span> you have a similar connection to the previous one which was for a <span class="drop-target" data-answer="bracket"></span> that will allow you to attach and connect to DJI <span class="drop-target" data-answer="high bright monitor"></span>. One weird thing is that when you connect the focus Pro to the <span class="drop-target" data-answer="lidar system"></span>, you do not get any <span class="drop-target" data-answer="Focus distance readout"></span> on the screen, just a percentage of your scale. It would have been nice to get an actual distance readout here, but you can get readout if you are using this hand unit in conjunction with the <span class="drop-target" data-answer="DJI hybrid monitor"></span>.
+            </div>
+            
+            <div id="footer-controls">
+                <button id="reset-btn" class="btn" onclick="initGame()">RESET</button>
+                <button id="verify-btn" class="btn" onclick="checkAnswers()">VERIFY</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="overlay"></div>
+    <div id="popup">
+        <h2 style="font-size: 16px;">FANTASTIC!</h2>
+        <button onclick="window.location.href='step2ex3.html'" style="padding: 15px; background: #2ecc71; font-family: 'Press Start 2P'; cursor: pointer; border: none; margin-top: 20px;">NEXT EXERCISE</button>
+    </div>
+
+    <script>
+        const answers = [
+            "to control focus", "rocker", "prioritized", "focus knob", "dial", 
+            "dampening", "zoom rocker", "plasticker", "the unit's price", 
+            "touch screen", "menu system", "Focus Modes", "unit", "bracket", 
+            "high bright monitor", "lidar system", "Focus distance readout", "DJI hybrid monitor"
+        ];
+
+        function initGame() {
+            const pool = document.getElementById('phrase-pool');
+            pool.innerHTML = "";
+            const shuffled = [...answers].sort(() => Math.random() - 0.5);
+            
+            shuffled.forEach(text => {
+                const div = document.createElement('div');
+                div.className = 'draggable-word';
+                div.innerText = text;
+                div.draggable = true;
+                div.ondragstart = (e) => e.dataTransfer.setData("text", e.target.innerText);
+                pool.appendChild(div);
+            });
+
+            document.querySelectorAll('.drop-target').forEach(target => {
+                target.innerHTML = "";
+                target.style.borderBottom = "2px dashed #34495e";
+            });
+        }
+
+        // Sticky Video Logic
+        window.addEventListener('scroll', () => {
+            const video = document.getElementById('main-video');
+            const anchor = document.getElementById('video-anchor');
+            if (anchor.getBoundingClientRect().bottom < 0) video.classList.add('sticky');
+            else video.classList.remove('sticky');
+        });
+
+        // Drag and Drop Logic
+        document.querySelectorAll('.drop-target').forEach(target => {
+            target.ondragover = (e) => { e.preventDefault(); target.classList.add('drag-over'); };
+            target.ondragleave = () => target.classList.remove('drag-over');
+            target.ondrop = (e) => {
+                e.preventDefault();
+                target.classList.remove('drag-over');
+                const text = e.dataTransfer.getData("text");
+                
+                if(target.innerText) {
+                    const oldWord = document.createElement('div');
+                    oldWord.className = 'draggable-word';
+                    oldWord.innerText = target.innerText;
+                    oldWord.draggable = true;
+                    oldWord.ondragstart = (ev) => ev.dataTransfer.setData("text", ev.target.innerText);
+                    document.getElementById('phrase-pool').appendChild(oldWord);
+                }
+
+                target.innerHTML = `<span class="dropped-word" onclick="returnToPool(this)">${text}</span>`;
+                
+                const poolItems = document.querySelectorAll('.draggable-word');
+                for(let item of poolItems) {
+                    if(item.innerText === text) { item.remove(); break; }
+                }
+            };
+        });
+
+        function returnToPool(el) {
+            const text = el.innerText;
+            const newWord = document.createElement('div');
+            newWord.className = 'draggable-word';
+            newWord.innerText = text;
+            newWord.draggable = true;
+            newWord.ondragstart = (e) => e.dataTransfer.setData("text", e.target.innerText);
+            document.getElementById('phrase-pool').appendChild(newWord);
+            el.parentElement.innerHTML = "";
+        }
+
+        function checkAnswers() {
+            const targets = document.querySelectorAll('.drop-target');
+            let correct = 0;
+            targets.forEach(t => {
+                if(t.innerText.trim() === t.dataset.answer) {
+                    correct++;
+                    t.style.borderBottom = "3px solid #2ecc71";
+                } else {
+                    t.style.borderBottom = "3px solid #e74c3c";
+                }
+            });
+
+            if(correct === answers.length) {
+                document.getElementById('overlay').style.display = 'block';
+                document.getElementById('popup').style.display = 'block';
+            } else {
+                alert("Incorrect! Keep listening and try again.");
+            }
+        }
+
+        window.onload = initGame;
+    </script>
+</body>
+</html>

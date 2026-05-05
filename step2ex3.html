@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Étape 2: Exercise 3 - Night Preparation</title>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        body { background-color: #34495e; font-family: 'Press Start 2P', cursive; color: white; margin: 0; }
+        
+        /* 1. MÀN DIRECTOR */
+        #director-scene { display: flex; height: 100vh; width: 100vw; position: fixed; z-index: 100; }
+        #director-img { width: 30%; background: #fff url('assets/director-pixel.png') no-repeat bottom center; background-size: contain; border-right: 4px solid #f1c40f; }
+        #director-speech { width: 70%; padding: 50px; display: flex; flex-direction: column; justify-content: center; background: rgba(0,0,0,0.85); }
+
+        /* 2. MÀN PHÒNG NGỦ */
+        #thinking-scene { display: none; height: 100vh; width: 100vw; flex-direction: column; align-items: center; justify-content: center; background: #1a1a2e url('assets/bedroom-night.gif') no-repeat center; background-size: cover; position: fixed; z-index: 90; }
+        .thought-bubble { background: white; color: black; padding: 25px; border-radius: 50px; font-size: 12px; margin-bottom: 30px; border: 4px solid #3498db; text-align: center; }
+
+        /* 3. MÀN BÀI TẬP (Cải thiện layout & cuộn) */
+        #quiz-scene { display: none; min-height: 100vh; width: 100vw; flex-direction: column; padding: 40px 20px; box-sizing: border-box; align-items: center; }
+        #header-quiz { text-align: center; color: #f1c40f; font-size: 20px; margin-bottom: 40px; width: 100%; }
+
+        #main-layout { display: flex; gap: 30px; width: 95%; max-width: 1100px; justify-content: space-between; align-items: flex-start; }
+        
+        /* Cột Description */
+        #def-col { width: 65%; display: flex; flex-direction: column; gap: 20px; }
+        .definition-card { 
+            background: #ffffff; color: #333; padding: 20px; border: 4px solid #f1c40f; 
+            font-size: 10px; min-height: 100px; display: flex; align-items: center; 
+            line-height: 1.8; box-sizing: border-box; justify-content: space-between;
+        }
+        .definition-text { flex: 1; padding-right: 20px; }
+        
+        /* Ô thả (Cải thiện màu sắc) */
+        .drop-target { 
+            border: 3px dashed #34495e; width: 180px; height: 60px; 
+            display: flex; align-items: center; justify-content: center; 
+            font-size: 8px; color: #7f8c8d; flex-shrink: 0; background: rgba(0,0,0,0.05);
+        }
+        .drop-target.drag-over { background: #f1c40f; border-style: solid; }
+        .drop-target .verb-card { width: 100%; height: 100%; border: none; background: #16213e; color: #fff !important; }
+
+        /* Cột Động từ (Sticky Sidebar) */
+        #sidebar { width: 30%; position: sticky; top: 20px; }
+        .verb-pool { 
+            display: flex; flex-direction: column; gap: 15px; 
+            background: rgba(0,0,0,0.2); padding: 20px; border: 2px solid #bdc3c7;
+        }
+        .verb-card { 
+            background: #16213e; border: 3px solid #fff; padding: 15px; 
+            font-size: 11px; cursor: grab; text-align: center; color: #fff;
+            transition: 0.2s;
+        }
+        .verb-card:hover { transform: translateX(-5px); border-color: #f1c40f; }
+
+        /* TIP & BUTTONS */
+        #tip-box { display: none; background: #2ecc71; padding: 30px; border: 6px solid #fff; margin: 40px auto; font-size: 10px; line-height: 2; max-width: 850px; color: white; }
+        .footer { display: flex; gap: 20px; justify-content: center; padding: 40px 0; width: 100%; }
+        .btn { font-family: 'Press Start 2P'; cursor: pointer; padding: 20px 40px; font-size: 14px; border: none; transition: 0.2s; }
+        .btn:hover { transform: scale(1.05); }
+    </style>
+</head>
+<body>
+
+    <!-- MÀN 1: DIRECTOR -->
+    <div id="director-scene">
+        <div id="director-img"></div>
+        <div id="director-speech">
+            <p style="line-height: 2; font-size: 16px;">"Well done for today! Head home and rest. Tomorrow, you'll practice with the installation team, okay?"</p>
+            <button class="btn" style="background:#f1c40f;" onclick="nextScene('thinking-scene')">GO HOME</button>
+        </div>
+    </div>
+
+    <!-- MÀN 2: THINKING -->
+    <div id="thinking-scene">
+        <div class="thought-bubble">"I can't just go to bed like this, I need to prepare myself..."</div>
+        <button class="btn" style="background:#3498db; color:white;" onclick="nextScene('quiz-scene')">STUDY NOW</button>
+    </div>
+
+    <!-- MÀN 3: QUIZ -->
+    <div id="quiz-scene">
+        <h1 id="header-quiz">STUDYING TECHNICAL VERBS</h1>
+        
+        <div id="main-layout">
+            <div id="def-col">
+                <!-- Data render từ JS -->
+            </div>
+
+            <div id="sidebar">
+                <div class="verb-pool" id="verb-col">
+                    <!-- Động từ xáo trộn -->
+                </div>
+            </div>
+        </div>
+
+        <div id="tip-box">
+            <h3 style="margin-top:0">💡 PRO TIP: Adjust vs Calibrate</h3>
+            - <b>ADJUST:</b> To make a small change so it works better or feels right (e.g., Adjust the focus).<br>
+            - <b>CALIBRATE:</b> To set a device against a standard or measure its scale precisely (e.g., Calibrate the Lidar).
+        </div>
+
+        <div class="footer">
+            <button class="btn" style="background:#7f8c8d; color:white;" onclick="resetGame()">RESET</button>
+            <button id="verify-btn" class="btn" style="background:#e74c3c; color:white;" onclick="checkAnswers()">VERIFY</button>
+            <button id="next-btn" class="btn" style="background:#2ecc71; color:white; display:none;" onclick="window.location.href='step2ex4.html'">NEXT STEP</button>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            { verb: "mount", def: "To attach the equipment safely onto a support (tripod, rig, etc.)." },
+            { verb: "focus", def: "To adjust the lens so the image becomes clear and sharp." },
+            { verb: "calibrate", def: "To precisely set the scale or sensors of a device (like Lidar)." },
+            { verb: "connect", def: "To join two parts together using cables or ports." },
+            { verb: "pair", def: "To link two wireless devices so they can communicate." },
+            { verb: "read out", def: "To get information or data displayed on a screen." },
+            { verb: "adjust", def: "To change a setting slightly to achieve the desired result." }
+        ];
+
+        function nextScene(sceneId) {
+            document.getElementById('director-scene').style.display = 'none';
+            document.getElementById('thinking-scene').style.display = 'none';
+            document.getElementById('quiz-scene').style.display = 'none';
+            
+            const target = document.getElementById(sceneId);
+            target.style.display = 'flex';
+            
+            if(sceneId === 'quiz-scene') {
+                window.scrollTo(0,0);
+                initGame();
+            }
+        }
+
+        function initGame() {
+            const defCol = document.getElementById('def-col');
+            const verbCol = document.getElementById('verb-col');
+            defCol.innerHTML = ""; verbCol.innerHTML = "";
+            
+            quizData.forEach((item) => {
+                defCol.innerHTML += `
+                    <div class="definition-card">
+                        <div class="definition-text">${item.def}</div>
+                        <div class="drop-target" data-answer="${item.verb}" ondragover="event.preventDefault(); this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="handleDrop(event, this)">DRAG HERE</div>
+                    </div>`;
+            });
+
+            [...quizData].sort(() => Math.random() - 0.5).forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'verb-card';
+                card.id = "v-" + item.verb;
+                card.draggable = true;
+                card.innerText = item.verb;
+                card.addEventListener('dragstart', e => e.dataTransfer.setData("text", e.target.id));
+                verbCol.appendChild(card);
+            });
+        }
+
+        function handleDrop(e, zone) {
+            e.preventDefault();
+            zone.classList.remove('drag-over');
+            const id = e.dataTransfer.getData("text");
+            const el = document.getElementById(id);
+            
+            if (zone.children.length > 0) {
+                document.getElementById('verb-col').appendChild(zone.children[0]);
+            }
+            
+            zone.innerText = "";
+            zone.appendChild(el);
+            el.style.width = "100%";
+        }
+
+        function checkAnswers() {
+            const zones = document.querySelectorAll('.drop-target');
+            let correct = 0;
+            zones.forEach(zone => {
+                const card = zone.querySelector('.verb-card');
+                if(card && card.innerText === zone.dataset.answer) {
+                    correct++;
+                    zone.style.borderColor = "#2ecc71";
+                } else {
+                    zone.style.borderColor = "#e74c3c";
+                }
+            });
+
+            if(correct === quizData.length) {
+                document.getElementById('tip-box').style.display = 'block';
+                document.getElementById('verify-btn').style.display = 'none';
+                document.getElementById('next-btn').style.display = 'block';
+                window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+            } else {
+                alert("Incorrect! Review the definitions carefully.");
+            }
+        }
+
+        function resetGame() {
+            document.getElementById('tip-box').style.display = 'none';
+            document.getElementById('verify-btn').style.display = 'block';
+            document.getElementById('next-btn').style.display = 'none';
+            initGame();
+        }
+    </script>
+</body>
+</html>
